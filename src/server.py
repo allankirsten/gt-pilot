@@ -74,6 +74,13 @@ def friendly(fn):
     """Turn known failures into plain-language messages instead of stack traces."""
     @functools.wraps(fn)
     def wrapper(*a, **kw):
+        with dev.lock:
+            try:
+                return _call(*a, **kw)
+            finally:
+                dev.release_later()
+
+    def _call(*a, **kw):
         try:
             return fn(*a, **kw)
         except (NotConnected, MapNotFound, audio.NoAudio) as e:

@@ -1,6 +1,7 @@
 """MIDI connection to a BOSS GT pedal (Roland SysEx RQ1/DT1). What differs per pedal is in profiles.py."""
 import subprocess
 import sys
+import threading
 import time
 
 import mido
@@ -13,6 +14,9 @@ DEVICE_ID = 0x00
 RQ1, DT1 = 0x11, 0x12
 CURRENT_PATCH = [0x00, 0x01, 0x00, 0x00]
 EDITOR_MODE = [0x7F, 0x00, 0x00, 0x01]  # without it the pedal ignores setup/system requests
+# Seconds without a request before the MIDI ports are let go. Windows lets only one program open the
+# pedal at a time, so holding them for the whole Claude session would keep BOSS TONE STUDIO out.
+IDLE_RELEASE = 10
 
 
 class NotConnected(RuntimeError):
@@ -61,6 +65,8 @@ class GT1:
     def __init__(self):
         self.inp = self.out = None
         self.profile = DEFAULT
+        self.lock = threading.RLock()  # held for a whole tool call, so the idle release never cuts one short
+        self._idle = None
 
     @property
     def model(self):
@@ -102,6 +108,21 @@ class GT1:
             if p:
                 p.close()
         self.inp = self.out = None
+
+    def release_later(self, seconds=IDLE_RELEASE):
+        """Close the ports after `seconds` with no new request. The next request reconnects on its own."""
+        if self._idle:
+            self._idle.cancel()
+        self._idle = threading.Timer(seconds, self._release)
+        self._idle.daemon = True
+        self._idle.start()
+
+    def _release(self):
+        if self.lock.acquire(blocking=False):  # a request is running: it schedules its own release
+            try:
+                self.close()
+            finally:
+                self.lock.release()
 
     def _editor_mode(self):
         """Same handshake BOSS TONE STUDIO does. Must be repeated if the pedal was power-cycled."""
