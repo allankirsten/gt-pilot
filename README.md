@@ -17,6 +17,8 @@ Shape tones on a BOSS GT-1 by talking to Claude. Ask for the sound of a song, sa
 | | |
 |---|---|
 | Build and tweak tones | Every parameter of the loaded patch, live, with model names ("VO DRIVE", "MUFF FUZZ") |
+| Fit tones to your guitar | Translates a recorded tone to your pickups (single-coil, P-90, humbucker) and to how you listen (amp, headphones, monitors) |
+| Remember your rig | Asks once about your guitars, pickups, tunings and setup, and keeps it on your computer |
 | Listen | Records the GT-1 over USB and measures loudness, brightness, band balance and noise between phrases |
 | Level volume | Adjusts the patch while you play until it sits at a steady level |
 | Clean string noise | Raises the noise suppressor until the pauses are quiet, without touching your drive |
@@ -66,6 +68,10 @@ npx @anthropic-ai/mcpb pack
 ## Feedback
 
 Bugs, ideas and "which pedal next" go to [Issues](https://github.com/allankirsten/gt-pilot/issues).
+
+## Credits
+
+The way GT Pilot translates a recorded tone to your guitar and your setup was inspired by the home studio kit shared by Evandro Santos.
 
 ## License and notes
 

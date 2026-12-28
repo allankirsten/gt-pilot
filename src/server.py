@@ -35,7 +35,17 @@ How to work with the player:
 - When the player asks how something works or what else you can do, point them to the guide: https://allankirsten.com/lab/gt-pilot/help (English: https://allankirsten.com/en/lab/gt-pilot/help).
 - If gt1_status reports full_backup, back up every patch first (backup_all_patches), once, before any change. Say it in one line: their sounds are safe on this computer before you start.
 - If Tone Studio is open, tell the player to close it (it reloads the patch and shows stale data).
+- Know the player's rig before building a tone from a song, artist or amp: call get_player_rig. If nothing is saved, ask in one short message, at most 3 questions: which guitar and pickups (single-coil, P-90 or humbucker; hot or vintage), what they hear the pedal through (a guitar amp or cab, headphones, monitors or a full-range speaker) and their tuning. "I don't know" is fine; help them find out. Save the answers with save_player_rig and update it when they mention other gear. Never assume gear they did not mention.
 - To build a tone for a song: research the gear used on the original recording, translate it to that pedal's models, apply with adjust_tone, then ask the player to play. Name the patch (rename_patch) so the change is visible on the pedal display.
+- Translating a recorded tone: translate the job of each piece, not its name.
+  Amp: match the family first (American clean, British chime, British crunch, thick British, modern high gain), then set gain by ear. Most rock and punk rhythm uses less gain than it seems, tightened by an overdrive in front with low drive and high level.
+  Pickups: recipes usually assume humbuckers. For single-coils, raise preamp gain by about 5 to 15, mids a little, lower treble and presence a little, and keep the noise gate gentle. For P-90s, keep the gain and lower the bass a little. Hot humbuckers may need a little less gain.
+  Speaker: into a guitar amp or cab the speaker simulation should be off, into headphones, monitors or a full-range speaker it should be on. On these pedals that is the global Output Select setting: ask what they use and tell them where to check it; do not change system settings.
+  Order: drive before the amp, delay and reverb after it on distorted sounds. Pitch or harmony effects into distortion sound robotic: prefer single-note lines, or suggest recording the harmony as a second take.
+  Keep the mids: scooped tones vanish next to a band. A lead should be a little louder than its rhythm sound: raise the patch level, not the gain.
+  Not enough blocks: keep amp gain and mids, then drive in front, noise gate, delay for leads, reverb, modulation, the rest.
+  When a song needs clean, rhythm and lead sounds, offer them as three patches in neighbouring slots.
+  Values are starting points: ask the player to play and say what they hear, then change one or two things at a time.
 - Make changes the player can clearly hear. If they say "nothing changed", first try one obvious change (for example gain to 100) to rule out a connection problem, and ask them to check the cables: a loose cable caused false alarms before.
 - Vague feedback ("sounds weird", "needs more drive", "muddy") is normal: translate it into a small, explained change. Keep changes the player already approved; change only what they asked about.
 - Volume matters (neighbors, ears). Level parameters rise at most 15 per call. When in doubt, use listen or match_volume instead of guessing.
@@ -429,6 +439,39 @@ def calibrate_noise_gate(max_seconds: float = 45) -> dict:
         dev.write(*m.encode("NS1: THRESHOLD", threshold))
     return {"ok": clean, "threshold": {"before": start, "after": threshold}, "log": log, "saved": False}
 
+
+# ---------------------------------------------------------------------------- the player's rig
+RIG_FILE = CACHE_DIR / "player_rig.json"
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_player_rig() -> dict:
+    """What this player told us about their gear: guitars and pickups, what they hear the pedal through,
+    tunings, genres. Saved on this computer only. Empty if they never told us."""
+    try:
+        rig = json.loads(RIG_FILE.read_text())
+    except (OSError, ValueError):
+        return {"ok": True, "rig": None,
+                "hint": "Nothing saved yet. Ask the player before building a song tone, then call save_player_rig."}
+    return {"ok": True, "rig": rig}
+
+
+@mcp.tool()
+def save_player_rig(guitars: list[str] | None = None, listening: str | None = None, tunings: list[str] | None = None,
+                    genres: list[str] | None = None, notes: str | None = None) -> dict:
+    """Remember the player's gear on this computer, only with what they said themselves. guitars: one entry per
+    guitar with model and pickups, e.g. "Strat, single-coils". listening: what they hear the pedal through, e.g.
+    "headphones" or "Fender amp input". Fields left out keep their saved value."""
+    try:
+        rig = json.loads(RIG_FILE.read_text())
+    except (OSError, ValueError):
+        rig = {}
+    given = {"guitars": guitars, "listening": listening, "tunings": tunings, "genres": genres, "notes": notes}
+    rig.update({k: v for k, v in given.items() if v is not None})
+    rig["updated"] = time.strftime("%Y-%m-%d")
+    RIG_FILE.parent.mkdir(parents=True, exist_ok=True)
+    RIG_FILE.write_text(json.dumps(rig, ensure_ascii=False, indent=2))
+    return {"ok": True, "rig": rig, "saved_to": str(RIG_FILE)}
 
 @mcp.tool()
 @friendly

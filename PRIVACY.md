@@ -6,6 +6,7 @@ GT Pilot runs entirely on your computer (Mac or Windows PC).
 - The BOSS GT-1, over USB (MIDI to read and change patches, USB audio when Claude listens to measure level and noise).
 - The parameter map inside BOSS TONE STUDIO for GT-1, copied to `~/Library/Application Support/GT Pilot` on a Mac or `%APPDATA%\GT Pilot` on Windows.
 - Patch backups, saved in the same folder before any slot is overwritten.
+- What you tell Claude about your gear (guitars, pickups, what you listen through, tunings), saved in the same folder as `player_rig.json` so you are not asked again. Delete the file to forget it.
 
 **Audio.** When you ask Claude to listen, a few seconds of the GT-1 output are recorded and turned into numbers (loudness, brightness, noise). The recording is not stored or sent anywhere; only the numbers go back into the conversation.
 
