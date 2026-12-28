@@ -71,7 +71,7 @@ Bugs, ideas and "which pedal next" go to [Issues](https://github.com/allankirste
 
 ## Credits
 
-The way GT Pilot translates a recorded tone to your guitar and your setup was inspired by the home studio kit shared by Evandro Santos.
+The way GT Pilot translates a recorded tone to your guitar and your setup was inspired by the home studio kit shared by [Evandro Santos](https://www.linkedin.com/in/evandrocsantos).
 
 ## License and notes
 
