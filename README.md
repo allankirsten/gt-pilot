@@ -4,7 +4,7 @@ You play. It flies the pedalboard.
 
 **Program a BOSS GT-1 with AI, just by talking.** GT Pilot (formerly Dial In) is a free, open source Claude Desktop extension (MCP server) that builds BOSS GT-1 patches from plain language: the sound of a song, an artist, an amp or just a feeling. Claude writes amp, drive and effects to the pedal over USB and keeps tweaking as you play. No menus, no BOSS Tone Studio editing, no settings to copy by hand.
 
-Product page: [allankirsten.com/en/lab/gt-pilot](https://allankirsten.com/en/lab/gt-pilot) · Em português: [allankirsten.com/lab/gt-pilot](https://allankirsten.com/lab/gt-pilot)
+Product page: [allankirsten.com/en/lab/gt-pilot](https://allankirsten.com/en/lab/gt-pilot) · Em português: [allankirsten.com/lab/gt-pilot](https://allankirsten.com/lab/gt-pilot) · Tone library: [allankirsten.com/en/lab/gt-pilot/tones](https://allankirsten.com/en/lab/gt-pilot/tones)
 
 Shape tones on a BOSS GT-1 by talking to Claude. Ask for the sound of a song, say it needs more drive or sounds muddy, and hear the pedal change while you play.
 
